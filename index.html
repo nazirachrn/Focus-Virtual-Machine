@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>InteraksiKu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: #f8fafc;
+      min-height: 100vh;
+      color: #1a202c;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 40px 20px;
+      background: transparent;
+    }
+
+    .header h1 {
+      font-size: 2.5em;
+      margin-bottom: 8px;
+      color: #1a202c;
+      font-weight: 300;
+      letter-spacing: -0.5px;
+    }
+
+    .header p {
+      color: #718096;
+      font-size: 1.1em;
+      font-weight: 400;
+    }
+
+    .webcam-container {
+      position: fixed;
+      right: 20px;
+      top: 20px;
+      width: 280px;
+      height: 210px;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+
+    video#webcam, canvas {
+      width: 100%;
+      height: 100%;
+      transform: scaleX(-1);
+      object-fit: cover;
+    }
+    
+    #pdfCanvas {
+      transform: none !important;
+      object-fit: contain;
+      max-width: 100%;
+      height: auto;
+    }
+
+    #status {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: #fff;
+      color: #1a202c;
+      padding: 8px 16px;
+      font-size: 14px;
+      z-index: 3;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e2e8f0;
+    }
+
+    .status-icon {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .status-focused .status-icon {
+      background: #48bb78;
+    }
+
+    .status-unfocused .status-icon {
+      background: #f56565;
+    }
+
+    .video-container {
+      width: 100%;
+      max-width: 800px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e2e8f0;
+    }
+
+    #learningVideo {
+      width: 100%;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .upload-section {
+      text-align: center;
+      margin: 40px auto;
+      padding: 40px;
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .upload-section h2 {
+      margin-bottom: 24px;
+      color: #1a202c;
+      font-weight: 500;
+    }
+
+    .upload-button {
+      display: inline-block;
+      padding: 12px 24px;
+      background: #1a202c;
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .upload-button:hover {
+      background: #2d3748;
+      transform: translateY(-1px);
+    }
+
+    .upload-section input[type="file"] {
+      display: none;
+    }
+
+    #videoName {
+      margin-top: 15px;
+      color: #7b8fa6;
+      font-size: 0.9em;
+    }
+
+    .stats-container {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      min-width: 220px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .stats-title {
+      font-size: 14px;
+      margin-bottom: 12px;
+      color: #1a202c;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-item {
+      margin: 8px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: #e2e8f0;
+      border-radius: 2px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #1a202c;
+      width: 0%;
+      transition: width 0.3s ease;
+      border-radius: 2px;
+    }
+
+    .calibration-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(224,234,252,0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+    }
+
+    .calibration-content {
+      text-align: center;
+      max-width: 600px;
+      padding: 40px;
+      background: rgba(255,255,255,0.95);
+      border-radius: 32px;
+      border: 1.5px solid #b6b6f7;
+      box-shadow: 0 4px 24px rgba(175,200,255,0.10);
+    }
+
+    .calibration-content h2 {
+      color: #6a82fb;
+      margin-bottom: 20px;
+    }
+
+    .calibration-content p {
+      margin: 10px 0;
+      color: #7b8fa6;
+      line-height: 1.6;
+    }
+
+    .calibration-button {
+      padding: 15px 30px;
+      font-size: 16px;
+      background: linear-gradient(90deg, #a1c4fd 0%, #c2e9fb 100%);
+      color: #333;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(175,200,255,0.10);
+    }
+
+    .calibration-button:hover:not(:disabled) {
+      background: linear-gradient(90deg, #c2e9fb 0%, #a1c4fd 100%);
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 4px 16px rgba(175,200,255,0.13);
+    }
+
+    .calibration-button:disabled {
+      background: #e0eafc;
+      color: #aaa;
+      cursor: not-allowed;
+    }
+
+    #calibrationProgress {
+      margin-top: 20px;
+      font-size: 56px;
+      font-weight: 700;
+      color: #6a82fb;
+      letter-spacing: 2px;
+      display: none;
+      transition: color 0.3s;
+      text-shadow: 0 2px 12px #a1c4fd55;
+    }
+
+    .settings-button {
+      position: fixed;
+      top: 20px;
+      right: 360px;
+      background: #fff;
+      color: #1a202c;
+      border: 1px solid #e2e8f0;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .settings-button:hover {
+      background: #f7fafc;
+      transform: translateY(-1px);
+    }
+
+    .settings-panel {
+      position: fixed;
+      top: 70px;
+      right: 360px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      display: none;
+      min-width: 250px;
+    }
+
+    .settings-panel h3 {
+      color: #1a202c;
+      margin-bottom: 16px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .setting-item {
+      margin: 12px 0;
+    }
+
+    .setting-item label {
+      display: block;
+      margin-bottom: 6px;
+      color: #718096;
+      font-size: 13px;
+    }
+
+    .setting-item input[type="range"] {
+      width: 100%;
+      height: 5px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 5px;
+      outline: none;
+    }
+
+    .setting-item input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      background: #4CAF50;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .notification {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1a202c;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      display: none;
+      animation: slideIn 0.3s ease;
+      font-size: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .session-stats {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      display: flex;
+      gap: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .session-stat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #1a202c;
+    }
+
+    .session-stat-item i {
+      color: #48bb78;
+    }
+    .mode-tab {
+      background: transparent;
+      color: #718096;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 12px 24px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+    .mode-tab.active {
+      color: #1a202c;
+      border-bottom-color: #1a202c;
+    }
+    .pdf-nav-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 32px;
+      margin-top: 24px;
+    }
+    .pdf-nav-btn {
+      background: #b6b6f7;
+      color: #333;
+      border: none;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      font-size: 1.5em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(175,200,255,0.10);
+      transition: background 0.2s, color 0.2s, transform 0.1s;
+    }
+
+
+    /* Voice Assistant Styles */
+    .voice-controls {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #fff;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .voice-btn {
+      background: #1a202c;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .voice-btn:hover {
+      background: #2d3748;
+      transform: translateY(-1px);
+    }
+
+    .voice-btn:disabled {
+      background: #a0aec0;
+      cursor: not-allowed;
+    }
+
+    .voice-status {
+      color: #718096;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    /* IoT Sensor Monitoring Styles */
+    .iot-monitoring {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      bottom: auto;
+      background: #fff;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      min-width: 200px;
+      z-index: 10;
+    }
+
+    .iot-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a202c;
+    }
+
+    .iot-header i {
+      color: #6a82fb;
+    }
+
+    .sensor-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+
+    .sensor-value {
+      font-weight: 600;
+      color: #1a202c;
+    }
+
+    .sensor-status {
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .status-optimal {
+      background: #c6f6d5;
+      color: #22543d;
+    }
+
+    .status-warning {
+      background: #fef5e7;
+      color: #744210;
+    }
+
+    .status-danger {
+      background: #fed7d7;
+      color: #742a2a;
+    }
+
+    .iot-controls {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .iot-btn {
+      background: #6a82fb;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: all 0.2s ease;
+    }
+
+    .iot-btn:hover {
+      background: #5a6fd8;
+      transform: translateY(-1px);
+    }
+
+    .iot-btn:disabled {
+      background: #a0aec0;
+      cursor: not-allowed;
+    }
+
+    .environmental-tips {
+      position: fixed;
+      bottom: 20px;
+      left: 490px;
+      background: #fff;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      min-width: 250px;
+      max-width: 300px;
+      display: none;
+    }
+
+    .tips-header {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a202c;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tips-content {
+      font-size: 12px;
+      color: #718096;
+      line-height: 1.4;
+    }
+
+    .tips-content ul {
+      margin: 8px 0;
+      padding-left: 16px;
+    }
+
+    .tips-content li {
+      margin: 4px 0;
+    }
+
+
+
+    .video-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .video-section h2 {
+      width: 100%;
+      text-align: center;
+    }
+    .book-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #pdfCanvas, #pdfNav {
+      margin-left: auto;
+      margin-right: auto;
+    }
+  </style>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>InteraksiKu</h1>
+      <p style="font-size:1.1em;color:#6a82fb;font-weight:600;margin-bottom:4px;">Platform Video • Baca • Ketik • Puzzle • IoT</p>
+    </div>
+
+    <div id="status" class="status-unfocused">
+      <span class="status-icon"></span>
+      <span class="status-text">📡 Menunggu wajah terdeteksi...</span>
+    </div>
+
+    <!-- Dihapus: session-stats dan settings-button -->
+
+    <!-- Dihapus: settings-panel -->
+
+    <div class="mode-tabs" style="display:flex;justify-content:center;gap:16px;margin-bottom:32px;">
+      <button id="tabVideo" class="mode-tab active">🎬 Watch & Learn</button>
+      <button id="tabTyping" class="mode-tab">⌨️ Speed Typing</button>
+      <button id="tabDrawing" class="mode-tab">🧩 Word Puzzle</button>
+      <button id="tabIoT" class="mode-tab">🌡️ IoT Monitor</button>
+    </div>
+
+
+
+    <div class="video-section" id="videoSection" style="max-width:600px;margin:40px auto 0 auto;background:rgba(255,255,255,0.85);border-radius:32px;box-shadow:0 4px 24px rgba(175,200,255,0.12);padding:32px 24px;">
+      <h2 style="color:#6a82fb;text-align:center;margin-bottom:24px;">🎬 Watch & Learn</h2>
+      <p style="text-align:center;color:#718096;font-size:14px;margin-bottom:20px;">Video akan otomatis dijeda saat Anda tidak fokus dan dilanjutkan saat fokus kembali</p>
+      <label class="upload-button" for="videoUpload" style="margin-bottom:18px;">Pilih File Video</label>
+      <input type="file" id="videoUpload" accept="video/*" style="display:none;" />
+      <div id="videoName" style="color:#7b8fa6;font-size:0.95em;margin-bottom:18px;"></div>
+      <video id="learningVideo" controls style="width:100%;border-radius:16px;display:none;"></video>
+      <div style="margin-top:16px;text-align:center;">
+        <button id="toggleVideoFocus" class="upload-button" style="background:#48bb78;font-size:12px;padding:8px 16px;">
+          <i class="fas fa-eye"></i> Auto-Pause: Aktif
+        </button>
+      </div>
+    </div>
+
+
+
+    <div class="typing-section" id="typingSection" style="display:none;max-width:600px;margin:40px auto 0 auto;background:rgba(255,255,255,0.85);border-radius:32px;box-shadow:0 4px 24px rgba(175,200,255,0.12);padding:32px 24px;">
+      <h2 style="color:#6a82fb;text-align:center;margin-bottom:24px;">⌨️ Speed Typing</h2>
+      <!-- Tombol Voice Assistant dan Fokus Yuk dihapus di bawah ini -->
+      <div style="text-align:center;margin-bottom:16px;"></div>
+      <div id="typingPrompt" style="background:#f8fafc;padding:20px;border-radius:12px;margin-bottom:20px;font-size:1.1em;line-height:1.6;color:#4a5568;border-left:4px solid #6a82fb;"></div>
+      <textarea id="typingInput" placeholder="Mulai mengetik di sini..." style="width:100%;height:120px;padding:16px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px;font-family:monospace;resize:vertical;outline:none;transition:border-color 0.2s;"></textarea>
+      <div id="typingStats" style="margin-top:16px;display:flex;justify-content:space-between;color:#718096;font-size:14px;">
+        <span>Kecepatan: <span id="typingSpeed">0</span> WPM</span>
+        <span>Akurasi: <span id="typingAccuracy">100%</span></span>
+        <span>Kata: <span id="typingWords">0</span></span>
+      </div>
+      <button id="newTypingPrompt" class="upload-button" style="margin-top:16px;width:100%;">Teks Baru</button>
+    </div>
+
+    <div class="puzzle-section" id="puzzleSection" style="display:none;max-width:600px;margin:40px auto 0 auto;background:rgba(255,255,255,0.85);border-radius:32px;box-shadow:0 4px 24px rgba(175,200,255,0.12);padding:32px 24px;">
+      <h2 style="color:#6a82fb;text-align:center;margin-bottom:24px;">🧩 Word Puzzle</h2>
+      <!-- Tombol Voice Assistant dan Fokus Yuk dihapus di bawah ini -->
+      <div style="text-align:center;margin-bottom:16px;"></div>
+      <div id="puzzlePrompt" style="background:#f8fafc;padding:20px;border-radius:12px;margin-bottom:20px;font-size:1.1em;line-height:1.6;color:#4a5568;border-left:4px solid #6a82fb;"></div>
+      <div id="puzzleGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:20px;"></div>
+      <div id="puzzleInput" style="margin-bottom:20px;">
+        <input type="text" id="puzzleAnswer" placeholder="Masukkan jawaban..." style="width:100%;padding:12px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;outline:none;">
+        <button id="checkPuzzleAnswer" class="upload-button" style="margin-top:12px;width:100%;">Periksa Jawaban</button>
+      </div>
+      <div id="puzzleStats" style="display:flex;justify-content:space-between;color:#718096;font-size:14px;">
+        <span>Skor: <span id="puzzleScore">0</span></span>
+        <span>Level: <span id="puzzleLevel">1</span></span>
+        <span>Waktu: <span id="puzzleTime">0</span>s</span>
+      </div>
+      <button id="newPuzzle" class="upload-button" style="margin-top:16px;width:100%;">Puzzle Baru</button>
+    </div>
+
+    <div class="iot-section" id="iotSection" style="display:none;max-width:800px;margin:40px auto 0 auto;background:rgba(255,255,255,0.85);border-radius:32px;box-shadow:0 4px 24px rgba(175,200,255,0.12);padding:32px 24px;">
+      <h2 style="color:#6a82fb;text-align:center;margin-bottom:24px;">🌡️ IoT Environmental Monitor</h2>
+      <p style="text-align:center;color:#718096;font-size:14px;margin-bottom:32px;">Monitor kondisi lingkungan belajar untuk performa optimal</p>
+      
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px;">
+        <!-- Temperature Card -->
+        <div style="background:#f8fafc;padding:24px;border-radius:16px;border-left:4px solid #6a82fb;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+            <i class="fas fa-thermometer-half" style="font-size:24px;color:#6a82fb;"></i>
+            <h3 style="color:#1a202c;margin:0;">Suhu Ruangan</h3>
+          </div>
+          <div style="text-align:center;margin-bottom:16px;">
+            <div id="mainTemperatureValue" style="font-size:48px;font-weight:700;color:#6a82fb;">25.0°C</div>
+            <div id="mainTemperatureStatus" style="padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;display:inline-block;margin-top:8px;">Optimal</div>
+          </div>
+          <div style="font-size:12px;color:#718096;">
+            <div>Rentang Optimal: 18-26°C</div>
+            <div>Rentang Aman: 15-30°C</div>
+          </div>
+        </div>
+        
+        <!-- Humidity Card -->
+        <div style="background:#f8fafc;padding:24px;border-radius:16px;border-left:4px solid #6a82fb;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+            <i class="fas fa-tint" style="font-size:24px;color:#6a82fb;"></i>
+            <h3 style="color:#1a202c;margin:0;">Kelembaban</h3>
+          </div>
+          <div style="text-align:center;margin-bottom:16px;">
+            <div id="mainHumidityValue" style="font-size:48px;font-weight:700;color:#6a82fb;">60.0%</div>
+            <div id="mainHumidityStatus" style="padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;display:inline-block;margin-top:8px;">Optimal</div>
+          </div>
+          <div style="font-size:12px;color:#718096;">
+            <div>Rentang Optimal: 40-70%</div>
+            <div>Rentang Aman: 30-80%</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Control Panel -->
+      <div style="background:#f8fafc;padding:24px;border-radius:16px;margin-bottom:24px;">
+        <h3 style="color:#1a202c;margin-bottom:16px;text-align:center;">Kontrol Sensor</h3>
+        <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;">
+          <button id="mainConnectSensor" class="upload-button" style="background:#6a82fb;">
+            <i class="fas fa-bluetooth"></i> Hubungkan Sensor
+          </button>
+          <button id="mainSimulateSensor" class="upload-button" style="background:#48bb78;">
+            <i class="fas fa-play"></i> Mulai Simulasi
+          </button>
+          <button id="mainShowTips" class="upload-button" style="background:#ed8936;">
+            <i class="fas fa-lightbulb"></i> Tips Lingkungan
+          </button>
+        </div>
+      </div>
+      
+      <!-- Environmental Tips -->
+      <div id="mainEnvironmentalTips" style="background:#f8fafc;padding:24px;border-radius:16px;display:none;">
+        <h3 style="color:#1a202c;margin-bottom:16px;text-align:center;">
+          <i class="fas fa-lightbulb"></i> Tips Lingkungan Belajar
+        </h3>
+        <div id="mainTipsContent" style="font-size:14px;line-height:1.6;color:#4a5568;">
+          <!-- Tips will be loaded here -->
+        </div>
+      </div>
+    </div>
+
+
+    <div class="webcam-container">
+      <video id="webcam" width="320" height="240" autoplay muted></video>
+      <canvas id="canvas" width="320" height="240"></canvas>
+    </div>
+
+    <div class="stats-container">
+      <div class="stats-title">Statistik Fokus</div>
+      <div class="stat-item">
+        <span>Waktu Fokus:</span>
+        <span id="focusTime">0:00</span>
+      </div>
+      <div class="stat-item">
+        <span>Persentase Fokus:</span>
+        <span id="focusPercentage">0%</span>
+      </div>
+      <div class="stat-item">
+        <span>Mood:</span>
+        <span id="moodStatus">-</span>
+      </div>
+      <div class="stat-item">
+        <span>Konsentrasi:</span>
+        <span id="concentrationScore">0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="focusProgressBar"></div>
+      </div>
+    </div>
+  </div>
+
+
+
+    <!-- IoT Sensor Monitoring Panel -->
+    <div class="iot-monitoring" id="iotMonitoring">
+      <div class="iot-header">
+        <i class="fas fa-thermometer-half"></i>
+        <span>IoT Monitoring</span>
+      </div>
+      
+      <div class="sensor-item">
+        <span>Suhu:</span>
+        <div>
+          <span class="sensor-value" id="temperatureValue">--°C</span>
+          <span class="sensor-status" id="temperatureStatus">--</span>
+        </div>
+      </div>
+      
+      <div class="sensor-item">
+        <span>Kelembaban:</span>
+        <div>
+          <span class="sensor-value" id="humidityValue">--%</span>
+          <span class="sensor-status" id="humidityStatus">--</span>
+        </div>
+      </div>
+      
+      <div class="iot-controls">
+        <button class="iot-btn" id="connectSensor">
+          <i class="fas fa-bluetooth"></i> Connect
+        </button>
+        <button class="iot-btn" id="simulateSensor">
+          <i class="fas fa-play"></i> Simulate
+        </button>
+        <button class="iot-btn" id="showTips">
+          <i class="fas fa-lightbulb"></i> Tips
+        </button>
+      </div>
+    </div>
+
+    <!-- Environmental Tips Panel -->
+    <div class="environmental-tips" id="environmentalTips">
+      <div class="tips-header">
+        <i class="fas fa-lightbulb"></i>
+        <span>Tips Lingkungan Belajar</span>
+      </div>
+      <div class="tips-content" id="tipsContent">
+        <!-- Tips will be dynamically loaded here -->
+      </div>
+    </div>
+
+
+
+      <div class="voice-controls">
+      <button class="voice-btn" id="toggleVoice">
+        <i class="fas fa-microphone"></i>
+        <span id="voiceStatus">Aktifkan Voice</span>
+      </button>
+      <div class="voice-status" id="voiceStatusText">Voice Assistant siap</div>
+    </div>
+
+  <div class="calibration-overlay" id="calibrationOverlay">
+    <div class="calibration-content">
+      <h2>Atur Posisi Wajah</h2>
+      <p>Silakan posisikan wajah Anda menghadap ke depan dan pastikan pencahayaan cukup.</p>
+      <p>Tahan posisi ini selama 3 detik untuk penyesuaian sistem.</p>
+      <button class="calibration-button" id="startCalibration">
+        <i class="fas fa-crosshairs"></i>
+        Mulai Penyesuaian
+      </button>
+      <div id="calibrationProgress"></div>
+    </div>
+  </div>
+
+  <div class="notification" id="notification"></div>
+
+  <audio id="notificationSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.11.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <script>
+    const webcam = document.getElementById("webcam");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const statusDiv = document.getElementById("status");
+
+    const calibrationOverlay = document.getElementById("calibrationOverlay");
+    const startCalibrationBtn = document.getElementById("startCalibration");
+    const calibrationProgress = document.getElementById("calibrationProgress");
+    const focusTimeElement = document.getElementById("focusTime");
+    const focusPercentageElement = document.getElementById("focusPercentage");
+    const focusProgressBar = document.getElementById("focusProgressBar");
+    const settingsButton = document.querySelector('.settings-button');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const sensitivitySlider = document.getElementById('sensitivitySlider');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const notification = document.getElementById('notification');
+    const notificationSound = document.getElementById('notificationSound');
+    const sessionTime = document.getElementById('sessionTime');
+    const focusScore = document.getElementById('focusScore');
+    const moodStatus = document.getElementById("moodStatus");
+    const concentrationScore = document.getElementById("concentrationScore");
+    let concentration = 0;
+    let mood = '-';
+    let lastMood = '-';
+    let lastHeadDown = false;
+    // Variabel deteksi menguap
+    let yawnStart = null;
+    let isYawning = false;
+    const YAWN_THRESHOLD = 0.09; // threshold empiris jarak bibir vertikal
+    const YAWN_DURATION = 1000; // ms, durasi minimal menguap
+
+    let sessionStartTime = null;
+    let notificationTimeout = null;
+
+    let faceMesh;
+    let baselineX = null;
+    let baselineY = null;
+    let isCalibrating = false;
+    let calibrationPoints = [];
+    let startTime = null;
+    let totalFocusTime = 0;
+    let totalTime = 0;
+    let lastUpdateTime = Date.now();
+    let sensitivity = 30;
+    let lastConcentrationUpdate = 0;
+    
+    // Video focus control variables
+    let learningVideo = null;
+    let videoWasPlaying = false;
+    let videoFocusEnabled = true;
+    
+    // Function to control video based on focus
+    function controlVideoByFocus(isFocused) {
+      if (!learningVideo || !videoFocusEnabled) return;
+      
+      if (isFocused) {
+        // Resume video if it was playing before
+        if (videoWasPlaying && learningVideo.paused) {
+          learningVideo.play().catch(e => console.log('Video play failed:', e));
+          showNotification('Video dilanjutkan - Anda fokus lagi!');
+        }
+      } else {
+        // Pause video if it's currently playing
+        if (!learningVideo.paused) {
+          videoWasPlaying = true;
+          learningVideo.pause();
+          showNotification('Video dijeda - Anda tidak fokus!');
+        }
+      }
+    }
+    
+    // Video event handlers
+    function videoPlayHandler() {
+      videoWasPlaying = true;
+    }
+    
+    function videoPauseHandler() {
+      // Only update videoWasPlaying if pause was not caused by focus detection
+      if (videoFocusEnabled) {
+        videoWasPlaying = false;
+      }
+    }
+
+
+
+    // Tab mode logic
+    const tabVideo = document.getElementById('tabVideo');
+    const tabTyping = document.getElementById('tabTyping');
+    const tabDrawing = document.getElementById('tabDrawing');
+    const tabIoT = document.getElementById('tabIoT');
+    const videoSection = document.getElementById("videoSection");
+    const typingSection = document.getElementById("typingSection");
+    const puzzleSection = document.getElementById("puzzleSection");
+    const iotSection = document.getElementById("iotSection");
+    
+    // Voice Assistant variables
+    // Removed typing and puzzle voice functionality
+
+
+    tabVideo.onclick = () => {
+      tabVideo.classList.add('active');
+      tabTyping.classList.remove('active');
+      tabDrawing.classList.remove('active');
+      tabIoT.classList.remove('active');
+      videoSection.style.display = '';
+      typingSection.style.display = 'none';
+      puzzleSection.style.display = 'none';
+      iotSection.style.display = 'none';
+    };
+
+    tabTyping.onclick = () => {
+      tabTyping.classList.add('active');
+      tabVideo.classList.remove('active');
+      tabDrawing.classList.remove('active');
+      tabIoT.classList.remove('active');
+      videoSection.style.display = 'none';
+      typingSection.style.display = '';
+      puzzleSection.style.display = 'none';
+      iotSection.style.display = 'none';
+      initTypingActivity();
+    };
+
+    tabDrawing.onclick = () => {
+      tabDrawing.classList.add('active');
+      tabVideo.classList.remove('active');
+      tabTyping.classList.remove('active');
+      tabIoT.classList.remove('active');
+      videoSection.style.display = 'none';
+      typingSection.style.display = 'none';
+      puzzleSection.style.display = '';
+      iotSection.style.display = 'none';
+      initPuzzleActivity();
+    };
+
+    tabIoT.onclick = () => {
+      tabIoT.classList.add('active');
+      tabVideo.classList.remove('active');
+      tabTyping.classList.remove('active');
+      tabDrawing.classList.remove('active');
+      videoSection.style.display = 'none';
+      typingSection.style.display = 'none';
+      puzzleSection.style.display = 'none';
+      iotSection.style.display = '';
+      initIoTActivity();
+    };
+
+
+
+    // Video upload logic
+    const videoUpload = document.getElementById("videoUpload");
+    learningVideo = document.getElementById("learningVideo");
+    const videoName = document.getElementById("videoName");
+    videoUpload.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const videoURL = URL.createObjectURL(file);
+        learningVideo.src = videoURL;
+        videoName.textContent = "Video dipilih: " + file.name;
+        learningVideo.style.display = 'block';
+        
+        // Reset video focus state when new video is loaded
+        videoWasPlaying = false;
+        videoFocusEnabled = true;
+        
+        // Remove existing event listeners to avoid duplicates
+        learningVideo.removeEventListener('play', videoPlayHandler);
+        learningVideo.removeEventListener('pause', videoPauseHandler);
+        
+        // Add video event listeners after video is loaded
+        learningVideo.addEventListener('play', videoPlayHandler);
+        learningVideo.addEventListener('pause', videoPauseHandler);
+      } else {
+        videoName.textContent = '';
+        learningVideo.style.display = 'none';
+      }
+    });
+    
+    // Toggle video focus control
+    const toggleVideoFocusBtn = document.getElementById('toggleVideoFocus');
+    if (toggleVideoFocusBtn) {
+      toggleVideoFocusBtn.addEventListener('click', function() {
+        videoFocusEnabled = !videoFocusEnabled;
+        if (videoFocusEnabled) {
+          toggleVideoFocusBtn.innerHTML = '<i class="fas fa-eye"></i> Auto-Pause: Aktif';
+          toggleVideoFocusBtn.style.background = '#48bb78';
+          showNotification('Auto-pause video diaktifkan');
+        } else {
+          toggleVideoFocusBtn.innerHTML = '<i class="fas fa-eye-slash"></i> Auto-Pause: Nonaktif';
+          toggleVideoFocusBtn.style.background = '#e53e3e';
+          showNotification('Auto-pause video dinonaktifkan');
+        }
+      });
+    }
+
+
+
+    function resetFocusStats() {
+      totalFocusTime = 0;
+      totalTime = 0;
+      startTime = Date.now();
+      updateFocusStats();
+    }
+
+    function updateFocusStats() {
+      const focusMinutes = Math.floor(totalFocusTime / 60000);
+      const focusSeconds = Math.floor((totalFocusTime % 60000) / 1000);
+      focusTimeElement.textContent = `${focusMinutes}:${focusSeconds.toString().padStart(2, '0')}`;
+      
+      const percentage = totalTime > 0 ? Math.round((totalFocusTime / totalTime) * 100) : 0;
+      focusPercentageElement.textContent = percentage;
+      focusProgressBar.style.width = `${percentage}%`;
+    }
+
+    function showCalibrationOverlay() {
+      calibrationOverlay.style.display = "flex";
+      baselineX = null;
+      baselineY = null;
+      calibrationPoints = [];
+      startCalibrationBtn.disabled = false;
+      startCalibrationBtn.textContent = "Mulai Penyesuaian";
+      calibrationProgress.style.display = "block";
+      calibrationProgress.textContent = "3";
+    }
+
+    async function setupCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          video: {
+            width: 320,
+            height: 240
+          }
+        });
+        webcam.srcObject = stream;
+        return new Promise(resolve => {
+          webcam.onloadedmetadata = () => resolve(webcam);
+        });
+      } catch (error) {
+        alert("Error mengakses kamera: " + error.message);
+        throw error;
+      }
+    }
+
+    async function initFaceMesh() {
+      try {
+        faceMesh = new FaceMesh({locateFile: (file) => {
+          return `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`;
+        }});
+
+        faceMesh.setOptions({
+          maxNumFaces: 1,
+          refineLandmarks: true,
+          minDetectionConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        });
+
+        faceMesh.onResults(onResults);
+
+        return faceMesh;
+      } catch (error) {
+        alert("Error inisialisasi FaceMesh: " + error.message);
+        throw error;
+      }
+    }
+
+    // Enhanced onResults function with posture and phone detection
+    function onResults(results) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(webcam, 0, 0, canvas.width, canvas.height);
+
+      let headDown = false;
+      let detectedMood = '-';
+      let drawRed = false;
+      let yawnDetected = false;
+      let feedbackType = null;
+
+
+
+      if (results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0) {
+        const landmarks = results.multiFaceLandmarks[0];
+        const nose = landmarks[1];
+        const noseX = nose.x * canvas.width;
+        const noseY = nose.y * canvas.height;
+
+
+
+
+
+        // Deteksi kepala menunduk
+        if (baselineY !== null && noseY - baselineY > sensitivity * 1.2) {
+          headDown = true;
+          if (!lastHeadDown) {
+            showNotification('Fokus dong! Jangan menunduk.');
+            if (voiceEnabled) {
+              speakMessage('Fokus dong! Jangan menunduk.', 'head_down');
+            }
+            lastHeadDown = true;
+          }
+        } else {
+          lastHeadDown = false;
+        }
+
+        // Deteksi ekspresi
+        detectedMood = detectExpression(landmarks);
+        if (detectedMood === 'Senang') {
+          const now = Date.now();
+          if (now - lastConcentrationUpdate > 1000) {
+            concentration += 1;
+            showNotification('Senyum terdeteksi! Mood bagus, konsentrasi +1');
+            if (voiceEnabled) {
+              speakMessage('Senyum terdeteksi! Mood bagus, konsentrasi bertambah.', 'smile');
+            }
+            feedbackType = 'senyum';
+            lastConcentrationUpdate = now;
+          }
+          lastMood = 'Senang';
+        } else if (detectedMood === 'Sedih') {
+          drawRed = true;
+          lastMood = 'Sedih';
+          feedbackType = 'sedih';
+        } else if (detectedMood === 'Ketawa') {
+          drawRed = true;
+          lastMood = 'Ketawa';
+          feedbackType = 'ketawa';
+        } else {
+          lastMood = 'Netral';
+        }
+
+        // Deteksi menguap
+        const topLip = landmarks[13];
+        const bottomLip = landmarks[14];
+        const mouthOpen = Math.abs(topLip.y - bottomLip.y);
+        if (mouthOpen > YAWN_THRESHOLD) {
+          if (!isYawning) {
+            yawnStart = Date.now();
+            isYawning = true;
+          } else if (Date.now() - yawnStart > YAWN_DURATION) {
+            if (!yawnDetected) {
+              showNotification('Apakah kamu mengantuk?');
+              if (voiceEnabled) {
+                speakMessage('Apakah kamu mengantuk?', 'yawn');
+              }
+              feedbackType = 'yawn';
+              // Catat waktu menguap
+              yawnWindow.push(Date.now());
+              // Hapus data lebih dari 2 menit lalu
+              yawnWindow = yawnWindow.filter(t => Date.now() - t < 120000);
+              if (yawnWindow.length >= 3) {
+                showNotification('Kamu tampak lelah, yuk istirahat sebentar!');
+                if (voiceEnabled) {
+                  speakMessage('Kamu tampak lelah, yuk istirahat sebentar!', 'rest_reminder');
+                }
+                feedbackType = 'istirahat';
+                yawnWindow = [];
+              }
+            }
+            yawnDetected = true;
+          }
+        } else {
+          isYawning = false;
+          yawnStart = null;
+          yawnDetected = false;
+        }
+
+        // Gambar border merah jika tegang/bosan
+        if (drawRed) {
+          ctx.save();
+          ctx.strokeStyle = 'red';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          for (let i = 0; i < landmarks.length; i++) {
+            const pt = landmarks[i];
+            ctx.lineTo(pt.x * canvas.width, pt.y * canvas.height);
+          }
+          ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.beginPath();
+        ctx.arc(noseX, noseY, 5, 0, 2 * Math.PI);
+        ctx.fillStyle = "yellow";
+        ctx.fill();
+
+        if (isCalibrating) {
+          calibrationPoints.push({ x: noseX, y: noseY });
+        } else if (baselineX !== null && baselineY !== null) {
+          const deviationX = Math.abs(noseX - baselineX);
+          const deviationY = Math.abs(noseY - baselineY);
+          const isFocused = deviationX < sensitivity && deviationY < sensitivity && !headDown;
+          updateFocusStatus(isFocused);
+        }
+      } else {
+        updateFocusStatus(false);
+      }
+
+      // Update mood & konsentrasi UI
+      moodStatus.textContent = detectedMood;
+      concentrationScore.textContent = concentration;
+      // Tampilkan feedback maskot
+      if (feedbackType) showMascotFeedback(feedbackType);
+    }
+
+    startCalibrationBtn.addEventListener('click', function() {
+      if (isCalibrating) return;
+      
+      isCalibrating = true;
+      calibrationPoints = [];
+      startCalibrationBtn.disabled = true;
+      startCalibrationBtn.textContent = "Penyesuaian Sedang Berjalan...";
+      calibrationProgress.style.display = "block";
+      
+      let countdown = 3;
+      calibrationProgress.textContent = countdown;
+      
+      const timer = setInterval(() => {
+        countdown--;
+        calibrationProgress.textContent = countdown;
+        
+        if (countdown <= 0) {
+          clearInterval(timer);
+          finishCalibration();
+        }
+      }, 1000);
+    });
+
+    function finishCalibration() {
+      if (calibrationPoints.length > 0) {
+        baselineX = calibrationPoints.reduce((sum, point) => sum + point.x, 0) / calibrationPoints.length;
+        baselineY = calibrationPoints.reduce((sum, point) => sum + point.y, 0) / calibrationPoints.length;
+        calibrationOverlay.style.display = "none";
+        alert("Penyesuaian posisi wajah berhasil!");
+      } else {
+        alert("Penyesuaian gagal. Pastikan wajah terdeteksi.");
+        startCalibrationBtn.disabled = false;
+        startCalibrationBtn.textContent = "Mulai Penyesuaian";
+      }
+      isCalibrating = false;
+      calibrationProgress.style.display = "none";
+    }
+
+    async function main() {
+      try {
+        await setupCamera();
+        const model = await initFaceMesh();
+        
+        async function detect() {
+          await model.send({image: webcam});
+          requestAnimationFrame(detect);
+        }
+        
+        detect();
+        showCalibrationOverlay();
+      } catch (error) {
+        alert("Error: " + error.message);
+        console.error(error);
+      }
+    }
+
+    main();
+
+    // Settings panel toggle
+    // Dihapus: settingsButton.addEventListener('click', () => { settingsPanel.style.display = settingsPanel.style.display === 'none' ? 'block' : 'none'; });
+
+    // Update sensitivity
+    // Dihapus: sensitivitySlider.addEventListener('input', (e) => { sensitivity = parseInt(e.target.value); showNotification(`Sensitivitas diubah ke ${sensitivity}`); });
+
+    // Update notification volume
+    // Dihapus: volumeSlider.addEventListener('input', (e) => { notificationSound.volume = e.target.value / 100; showNotification(`Volume notifikasi: ${e.target.value}%`); });
+
+    function showNotification(message) {
+      clearTimeout(notificationTimeout);
+      notification.textContent = message;
+      notification.style.display = 'block';
+      notificationSound.play();
+      
+      notificationTimeout = setTimeout(() => {
+        notification.style.display = 'none';
+      }, 3000);
+    }
+
+    // Update focus status and control video
+    function updateFocusStatus(isFocused) {
+      const now = Date.now();
+      const timeDiff = now - lastUpdateTime;
+      totalTime += timeDiff;
+      statusDiv.className = isFocused ? 'status-focused' : 'status-unfocused';
+      if (isFocused) {
+        statusDiv.querySelector('.status-text').textContent = "✅ Fokus terdeteksi";
+        totalFocusTime += timeDiff;
+      } else {
+        statusDiv.querySelector('.status-text').textContent = "⏸ Tidak Fokus";
+      }
+      lastUpdateTime = now;
+      updateFocusStats();
+      
+      // Control video based on focus
+      controlVideoByFocus(isFocused);
+    }
+
+    function updateSessionStats() {
+      if (!sessionStartTime) {
+        sessionStartTime = Date.now();
+      }
+
+      const sessionDuration = Date.now() - sessionStartTime;
+      const minutes = Math.floor(sessionDuration / 60000);
+      const seconds = Math.floor((sessionDuration % 60000) / 1000);
+      sessionTime.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+      const currentFocusScore = totalTime > 0 ? Math.round((totalFocusTime / totalTime) * 100) : 0;
+      focusScore.textContent = `${currentFocusScore}%`;
+    }
+
+    // Update session stats every second
+    setInterval(updateSessionStats, 1000);
+
+    // Deteksi senyum, ketawa, sedih, netral
+    function detectExpression(landmarks) {
+      // Sudut bibir: 61 (kiri), 291 (kanan), tengah bibir atas 13, bawah 14
+      const leftMouth = landmarks[61];
+      const rightMouth = landmarks[291];
+      const topLip = landmarks[13];
+      const bottomLip = landmarks[14];
+      const jawLeft = landmarks[234];
+      const jawRight = landmarks[454];
+      const jawMid = landmarks[152];
+      // Jarak horizontal bibir
+      const mouthWidth = Math.hypot(rightMouth.x - leftMouth.x, rightMouth.y - leftMouth.y);
+      // Jarak vertikal bibir
+      const mouthOpen = Math.abs(topLip.y - bottomLip.y);
+      // Jarak rahang (untuk tegang/sedih)
+      const jawWidth = Math.hypot(jawRight.x - jawLeft.x, jawRight.y - jawLeft.y);
+      // Sudut bibir turun (indikasi sedih)
+      const mouthDown = (leftMouth.y + rightMouth.y) / 2 > topLip.y + 0.03;
+
+      // Threshold empiris
+      if (mouthWidth > 0.18 && mouthOpen > 0.09) {
+        return 'Ketawa'; // Ketawa
+      } else if (mouthWidth > 0.18 && mouthOpen > 0.04) {
+        return 'Senang'; // Senyum
+      } else if (mouthDown && mouthOpen < 0.04) {
+        return 'Sedih';
+      } else {
+        return 'Netral';
+      }
+    }
+
+    // Maskot logic
+    let yawnCount = 0;
+    let yawnWindow = [];
+    let lastFeedback = '';
+    function showMascotFeedback(type) {
+      if (type === 'senyum' && lastFeedback !== 'senyum') {
+        showNotification('Kamu terlihat senang!');
+        lastFeedback = 'senyum';
+      } else if (type === 'bosan' && lastFeedback !== 'bosan') {
+        showNotification('Ayo semangat!');
+        lastFeedback = 'bosan';
+      } else if (type === 'yawn' && lastFeedback !== 'yawn') {
+        showNotification('Kamu tampak mengantuk!');
+        lastFeedback = 'yawn';
+      } else if (type === 'istirahat' && lastFeedback !== 'istirahat') {
+        showNotification('Yuk istirahat sebentar!');
+        lastFeedback = 'istirahat';
+      }
+    }
+
+    // Voice Assistant Variables
+    let voiceEnabled = false;
+    let speechSynthesis = window.speechSynthesis;
+    let lastSpokenMessages = {}; // Track last spoken messages to prevent spam
+    const VOICE_COOLDOWN = 5000; // 5 seconds cooldown between same message types
+
+
+    // Voice Assistant Elements
+    const toggleVoiceBtn = document.getElementById('toggleVoice');
+    const voiceStatus = document.getElementById('voiceStatus');
+    const voiceStatusText = document.getElementById('voiceStatusText');
+
+
+
+    // Voice Assistant Functions
+    function speakMessage(message, messageType = 'general') {
+      if (!voiceEnabled) return;
+      
+      const now = Date.now();
+      const lastSpoken = lastSpokenMessages[messageType];
+      
+      // Check if this message type was recently spoken
+      if (lastSpoken && (now - lastSpoken) < VOICE_COOLDOWN) {
+        return; // Skip speaking to prevent spam
+      }
+      
+      // Update last spoken time for this message type
+      lastSpokenMessages[messageType] = now;
+      
+      const utterance = new SpeechSynthesisUtterance(message);
+      utterance.lang = 'id-ID';
+      utterance.rate = 0.9;
+      utterance.pitch = 1.0;
+      utterance.volume = 0.8;
+      speechSynthesis.speak(utterance);
+    }
+
+    function toggleVoiceAssistant() {
+      voiceEnabled = !voiceEnabled;
+      if (voiceEnabled) {
+        voiceStatus.textContent = 'Nonaktifkan Voice';
+        voiceStatusText.textContent = 'Voice Assistant aktif';
+        speakMessage('Voice assistant telah diaktifkan', 'voice_toggle');
+      } else {
+        voiceStatus.textContent = 'Aktifkan Voice';
+        voiceStatusText.textContent = 'Voice Assistant siap';
+        speakMessage('Voice assistant telah dinonaktifkan', 'voice_toggle');
+      }
+    }
+
+
+
+
+
+
+
+
+
+
+
+    // Event Listeners
+    toggleVoiceBtn.addEventListener('click', toggleVoiceAssistant);
+
+    // IoT Sensor Monitoring Variables
+    let sensorConnected = false;
+    let sensorSimulation = false;
+    let currentTemperature = 25;
+    let currentHumidity = 60;
+    let sensorUpdateInterval = null;
+
+    // IoT Sensor Elements
+    const connectSensorBtn = document.getElementById('connectSensor');
+    const simulateSensorBtn = document.getElementById('simulateSensor');
+    const showTipsBtn = document.getElementById('showTips');
+    const temperatureValue = document.getElementById('temperatureValue');
+    const humidityValue = document.getElementById('humidityValue');
+    const temperatureStatus = document.getElementById('temperatureStatus');
+    const humidityStatus = document.getElementById('humidityStatus');
+    const environmentalTips = document.getElementById('environmentalTips');
+    const tipsContent = document.getElementById('tipsContent');
+
+    // IoT Sensor Functions
+    function updateSensorDisplay() {
+      temperatureValue.textContent = `${currentTemperature.toFixed(1)}°C`;
+      humidityValue.textContent = `${currentHumidity.toFixed(1)}%`;
+      
+      // Update temperature status
+      if (currentTemperature >= 18 && currentTemperature <= 26) {
+        temperatureStatus.textContent = 'Optimal';
+        temperatureStatus.className = 'sensor-status status-optimal';
+      } else if (currentTemperature >= 15 && currentTemperature <= 30) {
+        temperatureStatus.textContent = 'Warning';
+        temperatureStatus.className = 'sensor-status status-warning';
+      } else {
+        temperatureStatus.textContent = 'Danger';
+        temperatureStatus.className = 'sensor-status status-danger';
+      }
+      
+      // Update humidity status
+      if (currentHumidity >= 40 && currentHumidity <= 70) {
+        humidityStatus.textContent = 'Optimal';
+        humidityStatus.className = 'sensor-status status-optimal';
+      } else if (currentHumidity >= 30 && currentHumidity <= 80) {
+        humidityStatus.textContent = 'Warning';
+        humidityStatus.className = 'sensor-status status-warning';
+      } else {
+        humidityStatus.textContent = 'Danger';
+        humidityStatus.className = 'sensor-status status-danger';
+      }
+    }
+
+    function generateEnvironmentalTips() {
+      let tips = '<ul>';
+      
+      // Temperature tips
+      if (currentTemperature < 18) {
+        tips += '<li>🌡️ Suhu terlalu dingin. Nyalakan pemanas atau kenakan jaket</li>';
+      } else if (currentTemperature > 26) {
+        tips += '<li>🌡️ Suhu terlalu panas. Nyalakan AC atau kipas angin</li>';
+      } else {
+        tips += '<li>✅ Suhu optimal untuk belajar</li>';
+      }
+      
+      // Humidity tips
+      if (currentHumidity < 40) {
+        tips += '<li>💧 Kelembaban rendah. Gunakan humidifier atau minum air lebih banyak</li>';
+      } else if (currentHumidity > 70) {
+        tips += '<li>💧 Kelembaban tinggi. Nyalakan dehumidifier atau buka jendela</li>';
+      } else {
+        tips += '<li>✅ Kelembaban optimal untuk belajar</li>';
+      }
+      
+      // General tips
+      tips += '<li>💡 Pastikan pencahayaan cukup dan tidak silau</li>';
+      tips += '<li>🌬️ Jaga sirkulasi udara yang baik</li>';
+      tips += '<li>🔇 Minimalkan kebisingan untuk konsentrasi optimal</li>';
+      tips += '</ul>';
+      
+      return tips;
+    }
+
+    async function connectToSensor() {
+      if (!navigator.bluetooth) {
+        showNotification('Bluetooth tidak didukung di browser ini');
+        return;
+      }
+      
+      try {
+        connectSensorBtn.disabled = true;
+        connectSensorBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+        
+        // Request Bluetooth device (this is a simplified example)
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [
+            { services: ['environmental_sensing'] },
+            { namePrefix: 'Temp' },
+            { namePrefix: 'Humidity' }
+          ]
+        });
+        
+        showNotification('Sensor terhubung!');
+        sensorConnected = true;
+        connectSensorBtn.innerHTML = '<i class="fas fa-check"></i> Connected';
+        connectSensorBtn.style.background = '#48bb78';
+        
+        // Start reading sensor data
+        startSensorReading();
+        
+      } catch (error) {
+        console.log('Bluetooth connection failed:', error);
+        showNotification('Gagal terhubung ke sensor. Gunakan mode simulasi.');
+        connectSensorBtn.disabled = false;
+        connectSensorBtn.innerHTML = '<i class="fas fa-bluetooth"></i> Connect';
+      }
+    }
+
+    function startSensorSimulation() {
+      if (sensorSimulation) {
+        // Stop simulation
+        clearInterval(sensorUpdateInterval);
+        sensorSimulation = false;
+        simulateSensorBtn.innerHTML = '<i class="fas fa-play"></i> Simulate';
+        simulateSensorBtn.style.background = '#6a82fb';
+        showNotification('Simulasi sensor dihentikan');
+      } else {
+        // Start simulation
+        sensorSimulation = true;
+        simulateSensorBtn.innerHTML = '<i class="fas fa-stop"></i> Stop';
+        simulateSensorBtn.style.background = '#e53e3e';
+        showNotification('Simulasi sensor dimulai');
+        
+        sensorUpdateInterval = setInterval(() => {
+          // Simulate realistic temperature and humidity changes
+          const tempChange = (Math.random() - 0.5) * 2; // ±1°C
+          const humidityChange = (Math.random() - 0.5) * 4; // ±2%
+          
+          currentTemperature = Math.max(15, Math.min(35, currentTemperature + tempChange));
+          currentHumidity = Math.max(20, Math.min(90, currentHumidity + humidityChange));
+          
+          updateAllSensorDisplays();
+          
+          // Check for environmental alerts
+          checkEnvironmentalAlerts();
+        }, 3000); // Update every 3 seconds
+      }
+    }
+
+    function startSensorReading() {
+      // This would be implemented for real IoT sensors
+      // For now, we'll use simulation
+      startSensorSimulation();
+    }
+
+    function checkEnvironmentalAlerts() {
+      // Temperature alerts
+      if (currentTemperature < 15 || currentTemperature > 30) {
+        showNotification(`⚠️ Suhu ekstrem: ${currentTemperature.toFixed(1)}°C`);
+        if (voiceEnabled) {
+          speakMessage(`Peringatan! Suhu ${currentTemperature.toFixed(1)} derajat celcius`, 'temperature_alert');
+        }
+      }
+      
+      // Humidity alerts
+      if (currentHumidity < 30 || currentHumidity > 80) {
+        showNotification(`⚠️ Kelembaban ekstrem: ${currentHumidity.toFixed(1)}%`);
+        if (voiceEnabled) {
+          speakMessage(`Peringatan! Kelembaban ${currentHumidity.toFixed(1)} persen`, 'humidity_alert');
+        }
+      }
+    }
+
+    function toggleEnvironmentalTips() {
+      if (environmentalTips.style.display === 'none' || !environmentalTips.style.display) {
+        tipsContent.innerHTML = generateEnvironmentalTips();
+        environmentalTips.style.display = 'block';
+        showTipsBtn.innerHTML = '<i class="fas fa-times"></i> Hide';
+        showTipsBtn.style.background = '#e53e3e';
+      } else {
+        environmentalTips.style.display = 'none';
+        showTipsBtn.innerHTML = '<i class="fas fa-lightbulb"></i> Tips';
+        showTipsBtn.style.background = '#6a82fb';
+      }
+    }
+
+    // IoT Sensor Event Listeners
+    connectSensorBtn.addEventListener('click', connectToSensor);
+    simulateSensorBtn.addEventListener('click', startSensorSimulation);
+    showTipsBtn.addEventListener('click', toggleEnvironmentalTips);
+
+    // Main IoT Section Elements
+    const mainConnectSensor = document.getElementById('mainConnectSensor');
+    const mainSimulateSensor = document.getElementById('mainSimulateSensor');
+    const mainShowTips = document.getElementById('mainShowTips');
+    const mainTemperatureValue = document.getElementById('mainTemperatureValue');
+    const mainHumidityValue = document.getElementById('mainHumidityValue');
+    const mainTemperatureStatus = document.getElementById('mainTemperatureStatus');
+    const mainHumidityStatus = document.getElementById('mainHumidityStatus');
+    const mainEnvironmentalTips = document.getElementById('mainEnvironmentalTips');
+    const mainTipsContent = document.getElementById('mainTipsContent');
+
+    function updateMainSensorDisplay() {
+      mainTemperatureValue.textContent = `${currentTemperature.toFixed(1)}°C`;
+      mainHumidityValue.textContent = `${currentHumidity.toFixed(1)}%`;
+      
+      // Update main temperature status
+      if (currentTemperature >= 18 && currentTemperature <= 26) {
+        mainTemperatureStatus.textContent = 'Optimal';
+        mainTemperatureStatus.style.background = '#c6f6d5';
+        mainTemperatureStatus.style.color = '#22543d';
+      } else if (currentTemperature >= 15 && currentTemperature <= 30) {
+        mainTemperatureStatus.textContent = 'Warning';
+        mainTemperatureStatus.style.background = '#fef5e7';
+        mainTemperatureStatus.style.color = '#744210';
+      } else {
+        mainTemperatureStatus.textContent = 'Danger';
+        mainTemperatureStatus.style.background = '#fed7d7';
+        mainTemperatureStatus.style.color = '#742a2a';
+      }
+      
+      // Update main humidity status
+      if (currentHumidity >= 40 && currentHumidity <= 70) {
+        mainHumidityStatus.textContent = 'Optimal';
+        mainHumidityStatus.style.background = '#c6f6d5';
+        mainHumidityStatus.style.color = '#22543d';
+      } else if (currentHumidity >= 30 && currentHumidity <= 80) {
+        mainHumidityStatus.textContent = 'Warning';
+        mainHumidityStatus.style.background = '#fef5e7';
+        mainHumidityStatus.style.color = '#744210';
+      } else {
+        mainHumidityStatus.textContent = 'Danger';
+        mainHumidityStatus.style.background = '#fed7d7';
+        mainHumidityStatus.style.color = '#742a2a';
+      }
+    }
+
+    function initIoTActivity() {
+      // Update main display
+      updateMainSensorDisplay();
+      
+      // Main IoT Event Listeners
+      mainConnectSensor.addEventListener('click', connectToSensor);
+      mainSimulateSensor.addEventListener('click', startSensorSimulation);
+      mainShowTips.addEventListener('click', () => {
+        if (mainEnvironmentalTips.style.display === 'none' || !mainEnvironmentalTips.style.display) {
+          mainTipsContent.innerHTML = generateEnvironmentalTips();
+          mainEnvironmentalTips.style.display = 'block';
+          mainShowTips.innerHTML = '<i class="fas fa-times"></i> Sembunyikan Tips';
+          mainShowTips.style.background = '#e53e3e';
+        } else {
+          mainEnvironmentalTips.style.display = 'none';
+          mainShowTips.innerHTML = '<i class="fas fa-lightbulb"></i> Tips Lingkungan';
+          mainShowTips.style.background = '#ed8936';
+        }
+      });
+    }
+
+    // Update both displays when sensor data changes
+    function updateAllSensorDisplays() {
+      updateSensorDisplay();
+      updateMainSensorDisplay();
+    }
+
+    // Override the original updateSensorDisplay to update both
+    const originalUpdateSensorDisplay = updateSensorDisplay;
+    updateSensorDisplay = function() {
+      originalUpdateSensorDisplay();
+      updateMainSensorDisplay();
+    };
+
+    // Initialize sensor display
+    updateSensorDisplay();
+    
+
+
+    // Eye rest reminder
+    let eyeRestTimer = 0;
+    const EYE_REST_INTERVAL = 20 * 60 * 1000; // 20 menit
+    
+    setInterval(() => {
+      eyeRestTimer += 1000;
+      if (eyeRestTimer >= EYE_REST_INTERVAL) {
+        if (voiceEnabled) {
+          speakMessage('Sudah 20 menit belajar. Istirahat mata sebentar ya!', 'eye_rest');
+        }
+        showNotification('Sudah 20 menit belajar. Istirahat mata sebentar ya!');
+        eyeRestTimer = 0;
+      }
+    }, 1000);
+
+    
+
+    // Typing Activity
+    const typingPrompts = [
+      "Teknologi informasi telah mengubah cara kita hidup dan bekerja. Internet memungkinkan kita terhubung dengan orang di seluruh dunia dalam hitungan detik.",
+      "Pendidikan adalah kunci untuk masa depan yang lebih baik. Dengan belajar, kita dapat mengembangkan keterampilan dan pengetahuan yang diperlukan.",
+      "Kesehatan adalah harta yang paling berharga. Kita harus menjaga tubuh dan pikiran dengan olahraga teratur dan pola makan sehat.",
+      "Lingkungan yang bersih dan hijau sangat penting untuk kelangsungan hidup manusia. Mari kita jaga bumi untuk generasi mendatang.",
+      "Kreativitas adalah kemampuan untuk menciptakan sesuatu yang baru dan unik. Setiap orang memiliki potensi kreatif yang dapat dikembangkan."
+    ];
+
+    let currentTypingPrompt = '';
+    let typingStartTime = null;
+    let typingTimer = null;
+
+    function initTypingActivity() {
+      const typingPrompt = document.getElementById('typingPrompt');
+      const typingInput = document.getElementById('typingInput');
+      const newTypingPromptBtn = document.getElementById('newTypingPrompt');
+      
+      function loadNewPrompt() {
+        currentTypingPrompt = typingPrompts[Math.floor(Math.random() * typingPrompts.length)];
+        typingPrompt.textContent = currentTypingPrompt;
+        typingInput.value = '';
+        typingStartTime = null;
+        clearInterval(typingTimer);
+        updateTypingStats();
+
+      }
+
+      let lastTypedLength = 0;
+      let mistakeCount = 0;
+      
+      typingInput.addEventListener('input', function() {
+        if (!typingStartTime) {
+          typingStartTime = Date.now();
+          typingTimer = setInterval(updateTypingStats, 1000);
+        }
+        
+        const currentLength = typingInput.value.length;
+        const expectedLength = currentTypingPrompt.length;
+        
+        // Check for mistakes (when user types more than expected or makes obvious errors)
+        if (currentLength > lastTypedLength) {
+          const currentText = typingInput.value;
+          const expectedText = currentTypingPrompt.substring(0, currentText.length);
+          
+          if (currentText !== expectedText) {
+            mistakeCount++;
+          }
+        }
+        
+        lastTypedLength = currentLength;
+        updateTypingStats();
+      });
+
+      newTypingPromptBtn.addEventListener('click', loadNewPrompt);
+      loadNewPrompt();
+    }
+
+    function updateTypingStats() {
+      const typingInput = document.getElementById('typingInput');
+      const typingSpeed = document.getElementById('typingSpeed');
+      const typingAccuracy = document.getElementById('typingAccuracy');
+      const typingWords = document.getElementById('typingWords');
+      
+      const typedText = typingInput.value;
+      const words = typedText.trim().split(/\s+/).filter(word => word.length > 0);
+      const wordCount = words.length;
+      
+      if (typingStartTime && wordCount > 0) {
+        const timeElapsed = (Date.now() - typingStartTime) / 1000 / 60; // minutes
+        const wpm = Math.round(wordCount / timeElapsed);
+        typingSpeed.textContent = wpm;
+      } else {
+        typingSpeed.textContent = '0';
+      }
+      
+      // Calculate accuracy
+      let accuracy = 100;
+      if (currentTypingPrompt && typedText.length > 0) {
+        const promptWords = currentTypingPrompt.split(' ');
+        const typedWords = typedText.split(' ');
+        let correctWords = 0;
+        
+        for (let i = 0; i < Math.min(promptWords.length, typedWords.length); i++) {
+          if (promptWords[i] === typedWords[i]) {
+            correctWords++;
+          }
+        }
+        
+        accuracy = Math.round((correctWords / Math.max(promptWords.length, 1)) * 100);
+      }
+      
+      typingAccuracy.textContent = accuracy + '%';
+      typingWords.textContent = wordCount;
+    }
+
+    // Puzzle Activity
+    const puzzleWords = [
+      { word: "KOMPUTER", hint: "Alat elektronik untuk mengolah data" },
+      { word: "INTERNET", hint: "Jaringan global untuk berkomunikasi" },
+      { word: "PENDIDIKAN", hint: "Proses belajar dan mengajar" },
+      { word: "KESEHATAN", hint: "Kondisi tubuh yang baik" },
+      { word: "TEKNOLOGI", hint: "Ilmu pengetahuan terapan" },
+      { word: "LINGKUNGAN", hint: "Tempat hidup makhluk hidup" },
+      { word: "KREATIVITAS", hint: "Kemampuan menciptakan hal baru" },
+      { word: "PEMBELAJARAN", hint: "Proses memperoleh pengetahuan" },
+      { word: "INOVASI", hint: "Pembaruan atau penemuan baru" },
+      { word: "KOMUNIKASI", hint: "Proses penyampaian informasi" }
+    ];
+
+    let currentPuzzle = null;
+    let puzzleStartTime = null;
+    let puzzleTimer = null;
+    let puzzleScore = 0;
+    let puzzleLevel = 1;
+
+    function initPuzzleActivity() {
+      const puzzlePrompt = document.getElementById('puzzlePrompt');
+      const puzzleGrid = document.getElementById('puzzleGrid');
+      const puzzleAnswer = document.getElementById('puzzleAnswer');
+      const checkPuzzleAnswer = document.getElementById('checkPuzzleAnswer');
+      const newPuzzle = document.getElementById('newPuzzle');
+      const puzzleScoreElement = document.getElementById('puzzleScore');
+      const puzzleLevelElement = document.getElementById('puzzleLevel');
+      const puzzleTimeElement = document.getElementById('puzzleTime');
+
+      function loadNewPuzzle() {
+        currentPuzzle = puzzleWords[Math.floor(Math.random() * puzzleWords.length)];
+        puzzlePrompt.textContent = `Petunjuk: ${currentPuzzle.hint}`;
+        puzzleAnswer.value = '';
+        puzzleStartTime = Date.now();
+        
+        // Create scrambled word grid
+        const scrambledWord = scrambleWord(currentPuzzle.word);
+        createPuzzleGrid(scrambledWord);
+        
+        // Start timer
+        if (puzzleTimer) clearInterval(puzzleTimer);
+        puzzleTimer = setInterval(updatePuzzleTimer, 1000);
+        
+
+      }
+
+      function scrambleWord(word) {
+        const letters = word.split('');
+        for (let i = letters.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [letters[i], letters[j]] = [letters[j], letters[i]];
+        }
+        return letters.join('');
+      }
+
+      function createPuzzleGrid(scrambledWord) {
+        puzzleGrid.innerHTML = '';
+        const letters = scrambledWord.split('');
+        
+        letters.forEach((letter, index) => {
+          const letterBox = document.createElement('div');
+          letterBox.textContent = letter;
+          letterBox.style.cssText = `
+            width: 40px;
+            height: 40px;
+            border: 2px solid #6a82fb;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            background: #f8fafc;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.2s;
+          `;
+          
+          letterBox.addEventListener('click', () => {
+            puzzleAnswer.value += letter;
+            letterBox.style.background = '#e2e8f0';
+            letterBox.style.color = '#718096';
+            letterBox.style.cursor = 'not-allowed';
+            letterBox.disabled = true;
+          });
+          
+          puzzleGrid.appendChild(letterBox);
+        });
+      }
+
+      function checkAnswer() {
+        const userAnswer = puzzleAnswer.value.toUpperCase();
+        const correctAnswer = currentPuzzle.word;
+        
+        if (userAnswer === correctAnswer) {
+          const timeElapsed = Math.floor((Date.now() - puzzleStartTime) / 1000);
+          const timeBonus = Math.max(0, 60 - timeElapsed);
+          const scoreGained = 100 + timeBonus;
+          
+          puzzleScore += scoreGained;
+          puzzleScoreElement.textContent = puzzleScore;
+          
+          if (puzzleScore >= puzzleLevel * 500) {
+            puzzleLevel++;
+            puzzleLevelElement.textContent = puzzleLevel;
+            showNotification(`Level up! Sekarang level ${puzzleLevel}`);
+          }
+          
+          showNotification(`Benar! +${scoreGained} poin`);
+          setTimeout(loadNewPuzzle, 1500);
+        } else {
+          showNotification('Salah! Coba lagi');
+          puzzleAnswer.value = '';
+          // Reset grid
+          const letterBoxes = puzzleGrid.querySelectorAll('div');
+          letterBoxes.forEach(box => {
+            box.style.background = '#f8fafc';
+            box.style.color = '#4a5568';
+            box.style.cursor = 'pointer';
+            box.disabled = false;
+          });
+        }
+      }
+
+      function updatePuzzleTimer() {
+        if (puzzleStartTime) {
+          const timeElapsed = Math.floor((Date.now() - puzzleStartTime) / 1000);
+          puzzleTimeElement.textContent = timeElapsed;
+        }
+      }
+
+      checkPuzzleAnswer.addEventListener('click', checkAnswer);
+      newPuzzle.addEventListener('click', loadNewPuzzle);
+      puzzleAnswer.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          checkAnswer();
+        }
+      });
+      
+      loadNewPuzzle();
+    }
+
+
+  </script>
+</body>
+</html>

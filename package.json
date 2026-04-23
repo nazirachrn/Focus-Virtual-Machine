@@ -1,0 +1,46 @@
+{
+  "name": "interaksiku-app",
+  "version": "1.0.0",
+  "description": "InteraksiKu - Platform Video • Baca • Ketik • Puzzle • IoT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "dist": "electron-builder --publish=never"
+  },
+  "keywords": [
+    "interaksiku",
+    "focus",
+    "learning",
+    "iot",
+    "typing",
+    "puzzle"
+  ],
+  "author": "InteraksiKu Team",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.6.4"
+  },
+  "build": {
+    "appId": "com.interaksiku.app",
+    "productName": "InteraksiKu",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+} 
